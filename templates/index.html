@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header class="page-head">
+      <span class="eyebrow">{{ today_label }}</span>
+      <h1>Today</h1>
+    </header>
+
+    <section class="cards">
+      {% for t in today %}
+        <article class="card">
+          <h2>{{ t.name }}</h2>
+          <p class="amount">{{ "{:,.0f}".format(t.total) }} <span>{{ t.currency }}</span></p>
+          <p class="units">{{ t.units }} sold</p>
+        </article>
+      {% else %}
+        <p class="empty">No sales recorded yet today.</p>
+      {% endfor %}
+    </section>
+
+    <header class="page-head">
+      <span class="eyebrow">{{ month_label }}</span>
+      <h1>This month</h1>
+    </header>
+
+    <section class="cards">
+      {% for t in month %}
+        <article class="card">
+          <h2>{{ t.name }}</h2>
+          <p class="amount">{{ "{:,.0f}".format(t.total) }} <span>{{ t.currency }}</span></p>
+          <p class="units">{{ t.units }} sold</p>
+        </article>
+      {% else %}
+        <p class="empty">No sales this month.</p>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>
