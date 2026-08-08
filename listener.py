@@ -12,36 +12,45 @@ load_dotenv()
 # Prints what the library is doing, so silence has a visible cause
 logging.basicConfig(level=logging.INFO)
 
-MY_USER_ID = 1858322772
+
 
 async def on_business_message(update, context):
     msg = update.business_message
-
-    if msg.from_user.id != MY_USER_ID:
-        return
+    
     if not msg.text:
         return
 
     text = unicodedata.normalize("NFC", msg.text)
 
     with connect() as c:
-        products = c.execute(
-            "SELECT id, name, match_phrase, profit, currency FROM products"
-        ).fetchall()
+        # Is the sender one of my accounts? If not, it's a customer message.
+        account = c.execute(
+            "SELECT id, label FROM accounts WHERE user_id = ?",
+            (msg.from_user.id,)
+        ).fetchone()
+        if account is None:
+            return
 
-        for p in products:
-            if p["match_phrase"] not in text:
+        # Only phrases belonging to this account
+        matches = c.execute("""
+            SELECT ph.phrase, p.id AS product_id, p.name, p.profit, p.currency
+            FROM phrases ph JOIN products p ON p.id = ph.product_id
+            WHERE ph.account_id = ?
+        """, (account["id"],)).fetchall()
+
+        for m in matches:
+            if m["phrase"] not in text:
                 continue
-
             try:
                 c.execute(
-                    "INSERT INTO sales (chat_id, message_id, customer, product_id,"
-                    " profit, currency, sold_at) VALUES (?,?,?,?,?,?,?)",
-                    (msg.chat.id, msg.message_id, msg.chat.username,
-                     p["id"], p["profit"], p["currency"],
+                    "INSERT INTO sales (chat_id, message_id, account_id, customer,"
+                    " product_id, profit, currency, sold_at)"
+                    " VALUES (?,?,?,?,?,?,?,?)",
+                    (msg.chat.id, msg.message_id, account["id"], msg.chat.username,
+                     m["product_id"], m["profit"], m["currency"],
                      msg.date.astimezone(timezone.utc).isoformat()),
                 )
-                print(f"SALE: {p['name']} — {p['profit']} {p['currency']}")
+                print(f"SALE [{account['label']}]: {m['name']} — {m['profit']} {m['currency']}")
             except Exception as e:
                 print(f"Already recorded, skipping ({e})")
             break

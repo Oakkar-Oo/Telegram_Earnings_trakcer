@@ -9,14 +9,22 @@ MM = timezone(timedelta(hours=6, minutes=30))
 
 def totals_for(c, where):
     return c.execute(f"""
-        SELECT p.name, s.currency,
+        SELECT a.label, p.name, s.currency,
                COUNT(*) AS units,
                SUM(s.profit) AS total
-        FROM sales s JOIN products p ON p.id = s.product_id
+        FROM sales s
+        JOIN products p ON p.id = s.product_id
+        JOIN accounts a ON a.id = s.account_id
         WHERE {where}
-        GROUP BY p.name, s.currency
-        ORDER BY total DESC
+        GROUP BY a.label, p.name, s.currency
+        ORDER BY a.label, total DESC
     """).fetchall()
+
+def by_account(rows):
+    grouped = {}
+    for r in rows:
+        grouped.setdefault(r["label"], []).append(r)
+    return grouped
 
 @app.route("/")
 def index():
@@ -32,8 +40,8 @@ def index():
             " = strftime('%Y-%m', 'now', '+6 hours', '+30 minutes')")
 
     return render_template("index.html",
-                           today=today,
-                           month=month,
+                           today=by_account(today),
+                           month=by_account(month),
                            today_label=now.strftime("%A, %d %B %Y"),
                            month_label=now.strftime("%B %Y"))
 
