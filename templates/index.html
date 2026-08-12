@@ -14,11 +14,12 @@
     </header>
 
     <div class="accounts">
-      {% for label, rows in today.items() %}
+      {% for label, data in today.items() %}
         <section class="account">
           <h3 class="account-name">{{ label }}</h3>
-          {% for t in rows %}
-            <article class="card">
+          <p class="account-total">{{ "{:,.0f}".format(data.total) }} {{ data.currency }}</p>
+          {% for t in data.rows %}
+            <article class="card p-{{ t.name|lower|replace(' ', '-') }}">
               <h2>{{ t.name }}</h2>
               <p class="amount">{{ "{:,.0f}".format(t.total) }} <span>{{ t.currency }}</span></p>
               <p class="units">{{ t.units }} sold</p>
@@ -36,19 +37,49 @@
     </header>
 
     <div class="accounts">
-      {% for label, rows in month.items() %}
+      {% for label, data in month.items() %}
         <section class="account">
           <h3 class="account-name">{{ label }}</h3>
-          {% for t in rows %}
-            <article class="card">
+          <p class="account-total">{{ "{:,.0f}".format(data.total) }} {{ data.currency }}</p>
+          {% for t in data.rows %}
+            <article class="card p-{{ t.name|lower|replace(' ', '-') }}">
               <h2>{{ t.name }}</h2>
               <p class="amount">{{ "{:,.0f}".format(t.total) }} <span>{{ t.currency }}</span></p>
               <p class="units">{{ t.units }} sold</p>
             </article>
           {% endfor %}
         </section>
+      {% else %}
+        <p class="empty">No sales this month.</p>
       {% endfor %}
     </div>
+
+    <header class="page-head">
+      <span class="eyebrow">All time</span>
+      <h1>By day</h1>
+    </header>
+
+    <table class="history">
+      <tbody>
+      {% for day, d in history.days.items() %}
+        <tr>
+          <td class="day">{{ day }}</td>
+          {% for label in ["Testbuddy", "Coshia"] %}
+            <td class="split">{{ "{:,.0f}".format(d.accounts.get(label, 0)) }}</td>
+          {% endfor %}
+          <td class="day-total">{{ "{:,.0f}".format(d.total) }} {{ d.currency }}</td>
+        </tr>
+      {% endfor %}
+
+      <tr class="grand-row">
+        <td class="day">All time</td>
+        {% for label in ["Testbuddy", "Coshia"] %}
+          <td class="split">{{ "{:,.0f}".format(history.grand.accounts.get(label, 0)) }}</td>
+        {% endfor %}
+        <td class="day-total">{{ "{:,.0f}".format(history.grand.total) }} {{ history.grand.currency }}</td>
+      </tr>
+      </tbody>
+    </table>
   </main>
 </body>
 </html>

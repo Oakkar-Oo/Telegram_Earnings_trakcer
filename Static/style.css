@@ -8,6 +8,7 @@
   --muted: #8891a5;
   --gold: #f0b429;
   --jade: #2fbf9d;
+  --coral: #ff7a5c;
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +57,7 @@ h1 {
   width: 4px;
   background: var(--gold);
 }
-.card:nth-child(even)::before { background: var(--jade); }
+
 
 .card h2 {
   margin: 0;
@@ -77,7 +78,7 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.card:nth-child(even) .amount { color: var(--jade); }
+
 
 .amount span {
   font-size: 0.95rem;
@@ -95,3 +96,78 @@ h1 {
   padding: 2rem;
   text-align: center;
 }
+
+.account-total {
+  margin: 0 0 0.75rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.history td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.history .day { color: var(--muted); font-size: 0.85rem; }
+.history .split { color: var(--muted); text-align: right; }
+
+.history .day-total {
+  text-align: right;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.accounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.account { display: grid; gap: 0.75rem; }
+
+.account-name {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+
+.accounts + .page-head { margin-top: 3rem; }
+
+@media (max-width: 620px) {
+  .accounts { grid-template-columns: 1fr; }
+}
+
+.p-real-sub::before { background: var(--gold); }
+.p-real-sub .amount { color: var(--gold); }
+
+.p-ready-1::before { background: var(--jade); }
+.p-ready-1 .amount { color: var(--jade); }
+
+.p-ready-4::before { background: var(--coral); }
+.p-ready-4 .amount { color: var(--coral); }
+
+.grand-row td {
+  border-top: 2px solid var(--line);
+  border-bottom: none;
+  padding-top: 1.25rem;
+  font-size: 1.1rem;
+}
+
+.grand-row .day { color: var(--text); }
+.grand-row .split { color: var(--text); }

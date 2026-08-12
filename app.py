@@ -23,9 +23,39 @@ def totals_for(c, where):
 def by_account(rows):
     grouped = {}
     for r in rows:
-        grouped.setdefault(r["label"], []).append(r)
+        g = grouped.setdefault(r["label"], {"rows": [], "total": 0, "units": 0,
+                                            "currency": r["currency"]})
+        g["rows"].append(r)
+        g["total"] += r["total"]
+        g["units"] += r["units"]
     return grouped
 
+def daily(c):
+    return c.execute("""
+        SELECT date(s.sold_at, '+6 hours', '+30 minutes') AS day,
+               a.label,
+               SUM(s.profit) AS total,
+               s.currency
+        FROM sales s JOIN accounts a ON a.id = s.account_id
+        GROUP BY day, a.label, s.currency
+        ORDER BY day ASC
+    """).fetchall()
+def by_day(rows):
+    days = {}
+    for r in rows:
+        d = days.setdefault(r["day"], {"accounts": {}, "total": 0,
+                                       "currency": r["currency"]})
+        d["accounts"][r["label"]] = r["total"]
+        d["total"] += r["total"]
+
+    grand = {"accounts": {}, "total": 0, "currency": None}
+    for d in days.values():
+        grand["total"] += d["total"]
+        grand["currency"] = d["currency"]
+        for label, amount in d["accounts"].items():
+            grand["accounts"][label] = grand["accounts"].get(label, 0) + amount
+
+    return {"days": days, "grand": grand}
 @app.route("/")
 def index():
     now = datetime.now(MM)
@@ -39,9 +69,12 @@ def index():
             "strftime('%Y-%m', s.sold_at, '+6 hours', '+30 minutes')"
             " = strftime('%Y-%m', 'now', '+6 hours', '+30 minutes')")
 
+        history = by_day(daily(c))
+
     return render_template("index.html",
                            today=by_account(today),
                            month=by_account(month),
+                           history=history,
                            today_label=now.strftime("%A, %d %B %Y"),
                            month_label=now.strftime("%B %Y"))
 
