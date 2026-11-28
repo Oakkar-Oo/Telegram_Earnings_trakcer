@@ -80,6 +80,30 @@
       </tr>
       </tbody>
     </table>
+
+    <header class="page-head" id="profit">
+      <span class="eyebrow">Settings</span>
+      <h1>Profit per sale</h1>
+    </header>
+
+    {% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+
+    <div class="profit-list">
+      {% for p in products %}
+        <form class="profit-row card p-{{ p.name|lower|replace(' ', '-') }}" method="post" action="{{ url_for('set_profit') }}">
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <h2>{{ p.name }}</h2>
+          <label>Profit ({{ p.currency }})
+            <input type="number" name="profit" min="0" step="any" value="{{ '%.0f'|format(p.profit) }}" required>
+          </label>
+          <label>Also fix past sales from <small>(optional)</small>
+            <input type="date" name="since">
+          </label>
+          <button type="submit">Save</button>
+        </form>
+      {% endfor %}
+    </div>
+    <p class="hint">New sales use the new profit right away. Past sales keep their old profit unless you pick a date.</p>
   </main>
 </body>
 </html>

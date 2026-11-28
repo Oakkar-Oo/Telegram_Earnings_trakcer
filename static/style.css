@@ -171,3 +171,45 @@ h1 {
 
 .grand-row .day { color: var(--text); }
 .grand-row .split { color: var(--text); }
+
+/* Profit editor */
+.history + .page-head { margin-top: 3rem; }
+.profit-list { display: grid; gap: 0.75rem; }
+.profit-row {
+  display: grid;
+  grid-template-columns: 1fr 9rem 11rem auto;
+  gap: 1rem;
+  align-items: end;
+  padding: 1rem 1.25rem 1rem 1.5rem;
+}
+.profit-row h2 { align-self: center; }
+.profit-row label { display: grid; gap: 0.3rem; font-size: 0.75rem; color: var(--muted); }
+.profit-row input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  color-scheme: dark;
+}
+.profit-row button {
+  background: var(--jade);
+  color: var(--bg);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.notice {
+  border: 1px solid var(--jade);
+  color: var(--jade);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.hint { color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 620px) {
+  .profit-row { grid-template-columns: 1fr 1fr; }
+  .profit-row h2 { grid-column: 1 / -1; }
+}

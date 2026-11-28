@@ -83,5 +83,5 @@ Customers are in Myanmar, so days are counted in Myanmar time (UTC+6:30, no dayl
 
 - [ ] Move the listener to an always-on host
 - [ ] Multi-unit sales
-- [ ] Edit profit per product from the dashboard instead of the shell
+- [x] Edit profit per product from the dashboard (Profit per sale section)
 - [ ] CSV export

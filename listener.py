@@ -9,8 +9,32 @@ from db import connect
 # Reads .env and makes BOT_TOKEN available to os.getenv
 load_dotenv()
 
+
+class RedactingFormatter(logging.Formatter):
+    """Strips the bot token out of anything on its way to the console.
+
+    The token reaches the logs by more than one route: httpx logs request URLs
+    and Telegram carries the token in the URL path, while python-telegram-bot
+    logs tracebacks whose InvalidToken message quotes the token verbatim.
+    Redacting the formatted record catches every route at once.
+    """
+
+    def __init__(self, secret, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._secret = secret
+
+    def format(self, record):
+        message = super().format(record)
+        if self._secret:
+            message = message.replace(self._secret, "<BOT_TOKEN>")
+        return message
+
+
 # Prints what the library is doing, so silence has a visible cause
 logging.basicConfig(level=logging.INFO)
+
+for _handler in logging.getLogger().handlers:
+    _handler.setFormatter(RedactingFormatter(os.getenv("BOT_TOKEN"), logging.BASIC_FORMAT))
 
 
 

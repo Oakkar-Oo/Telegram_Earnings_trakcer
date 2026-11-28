@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
-from flask import Flask, render_template
+from urllib.parse import urlparse
+from flask import Flask, render_template, request, redirect, url_for, abort
 from db import connect
 
 app = Flask(__name__)
@@ -56,6 +57,48 @@ def by_day(rows):
             grand["accounts"][label] = grand["accounts"].get(label, 0) + amount
 
     return {"days": days, "grand": grand}
+def same_origin():
+    """Blocks other websites in the browser from posting to this dashboard."""
+    origin = request.headers.get("Origin") or request.headers.get("Referer")
+    if not origin:
+        return True
+    return urlparse(origin).netloc == request.host
+
+@app.post("/profit")
+def set_profit():
+    if not same_origin():
+        abort(403)
+    try:
+        product_id = int(request.form["product_id"])
+        profit = float(request.form["profit"].replace(",", "").strip())
+    except (KeyError, ValueError):
+        return redirect(url_for("index", msg="Enter a number for the profit.") + "#profit")
+    if profit < 0:
+        return redirect(url_for("index", msg="Profit can't be negative.") + "#profit")
+
+    since = request.form.get("since", "").strip()
+    if since:
+        try:
+            datetime.strptime(since, "%Y-%m-%d")
+        except ValueError:
+            return redirect(url_for("index", msg="Pick a valid date.") + "#profit")
+
+    with connect() as c:
+        product = c.execute("SELECT name FROM products WHERE id = ?",
+                            (product_id,)).fetchone()
+        if product is None:
+            abort(404)
+        c.execute("UPDATE products SET profit = ? WHERE id = ?", (profit, product_id))
+        msg = f"{product['name']}: new sales now count {profit:,.0f}."
+        if since:
+            # Past sales on or after this Myanmar date get the new profit too
+            n = c.execute(
+                "UPDATE sales SET profit = ? WHERE product_id = ?"
+                " AND date(sold_at, '+6 hours', '+30 minutes') >= ?",
+                (profit, product_id, since)).rowcount
+            msg += f" Also updated {n} past sale(s) since {since}."
+    return redirect(url_for("index", msg=msg) + "#profit")
+
 @app.route("/")
 def index():
     now = datetime.now(MM)
@@ -70,11 +113,15 @@ def index():
             " = strftime('%Y-%m', 'now', '+6 hours', '+30 minutes')")
 
         history = by_day(daily(c))
+        products = c.execute(
+            "SELECT id, name, profit, currency FROM products ORDER BY id").fetchall()
 
     return render_template("index.html",
                            today=by_account(today),
                            month=by_account(month),
                            history=history,
+                           products=products,
+                           msg=request.args.get("msg"),
                            today_label=now.strftime("%A, %d %B %Y"),
                            month_label=now.strftime("%B %Y"))
 
